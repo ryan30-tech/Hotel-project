@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Form</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="logo">
+       <img src="hotel logo.jpg" width="150" height="130" alt="logo">
+    </div>
+    <special-header></special-header>
+    <div id="image">
+    <div class="container">
+        <h1>BOOKING FORM</h1>
+    <form id="bookingForm" action="process.php" method="POST">
+        <label for="name">Full Name:</label>
+            <input type="text" id="name" name="name" required>
+        <input type="email" name="email" placeholder="Enter your Email">
+        <div style="position: relative;">
+          <input type="password" id="password" name="password" placeholder="Enter your password" style="padding-right: 15px;">
+          <span id="togglePassword" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer;">
+            show
+          </span>
+        </div>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const passwordInput = document.getElementById("password");
+    const toggleIcon = document.getElementById("togglePassword");
+
+    toggleIcon.addEventListener("click", function () {
+      const type = passwordInput.type === "password" ? "text" : "password";
+      passwordInput.type = type;
+
+      // Toggle icon (optional)
+      toggleIcon.textContent = type === "password" ? "show" : "hide";
+    });
+  });
+</script>
+
+        <input type="tel" name="phone" placeholder="Phone number">
+        <label for="checkin">Check-in Date:</label>
+           <input type="date" name="checkin" placeholder="checking date">
+        <label for="checkout">Check-out Date:</label>
+           <input type="date" name="checkout"placeholder="checkout date">
+        <label for="guests">Number of Guests:</label>
+            <input type="number" id="guests" name="guests" min="1" required>
+
+            <h2>Room Type & Quantity</h2>
+              <label for="deluxe_suite">Deluxe suite:</label>
+                <input type="number" id="deluxe_suite" name="deluxe_suite" min="0"required data-price="5000">
+
+                <label for="standard_room">Standard room:</label>
+                <input type="number" id="standard_room" name="standard_room" min="0"required data-price="3000">
+
+                <label for="single_room">Single room:</label>
+                <input type="number" id="single_room" name="single_room" min="0"required data-price="1500">
+                
+                <label for="double_room">Double room:</label>
+                <input type="number" id="double_room" name="double_room" min="0"required data-price="2400">
+
+    <div id="summary">
+    <h3>Checkout Summary</h3>
+    <ul id="summary-list"></ul>
+    <p id="total">Total: KSh 0</p>
+   </div>
+
+ <h2>Choose Payment Method:</h2>
+<select id="payment-method" name="payment_method" required>
+  <option value="">Select Payment Method</option>
+  <option value="card">Card</option>
+  <option value="mpesa">M-Pesa</option>
+</select>
+
+<!-- Card payment section -->
+<div id="card-section" style="display: none;">
+  <label>Card Number:</label>
+  <input type="text" id="card-number" name="card_number">
+
+  <label>CVV:</label>
+  <input type="text" id="cvv" name="cvv">
+</div>
+
+<!-- M-Pesa section -->
+<div id="mpesa-section" style="display: none;">
+  <label>M-Pesa Phone Number:</label>
+  <input type="tel" id="mpesa-number" name="mpesa_number" placeholder="+254712345678">
+</div>
+
+  <div>
+   <label>Amount</label>
+   <input type="text" id="amount" name="amount" >
+   <p>Once you submit, you will receive a prompt on your phone to complete the payment via MPesa.</p>
+   </div>
+   
+ <script>
+  document.addEventListener("DOMContentLoaded", function () {
+  const paymentSelect = document.getElementById("payment-method");
+  const cardSection = document.getElementById("card-section");
+  const mpesaSection = document.getElementById("mpesa-section");
+
+  const cardInputs = cardSection.querySelectorAll("input");
+  const mpesaInputs = mpesaSection.querySelectorAll("input");
+
+  function updatePaymentFields() {
+    const method = paymentSelect.value;
+
+    if (method === "card") {
+      cardSection.style.display = "block";
+      mpesaSection.style.display = "none";
+
+      // Enable required for card, disable for mpesa
+      cardInputs.forEach(input => input.required = true);
+      mpesaInputs.forEach(input => input.required = false);
+    } else if (method === "mpesa") {
+      mpesaSection.style.display = "block";
+      cardSection.style.display = "none";
+
+      // Enable required for mpesa, disable for card
+      mpesaInputs.forEach(input => input.required = true);
+      cardInputs.forEach(input => input.required = false);
+    } else {
+      // Hide both if no option selected
+      cardSection.style.display = "none";
+      mpesaSection.style.display = "none";
+      cardInputs.forEach(input => input.required = false);
+      mpesaInputs.forEach(input => input.required = false);
+    }
+  }
+
+  paymentSelect.addEventListener("change", updatePaymentFields);
+});
+</script>
+
+ <button type="submit">Book Now</button>
+    </form>
+   </div>
+   
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const roomInputs = document.querySelectorAll("input[data-price]");
+    const summaryList = document.getElementById("summary-list");
+    const totalElement = document.getElementById("total");
+    const checkinInput = document.querySelector('input[name="checkin"]');
+    const checkoutInput = document.querySelector('input[name="checkout"]');
+    const amountInput = document.getElementById("amount"); // Optional: auto-fill amount field
+
+    function updateSummary() {
+      let total = 0;
+      summaryList.innerHTML = "";
+
+      const checkinDate = new Date(checkinInput.value);
+      const checkoutDate = new Date(checkoutInput.value);
+      const timeDiff = checkoutDate - checkinDate;
+      const nights = timeDiff > 0 ? Math.ceil(timeDiff / (1000 * 60 * 60 * 24)) : 0;
+
+      roomInputs.forEach(input => {
+        const quantity = parseInt(input.value) || 0;
+        const price = parseInt(input.getAttribute("data-price"));
+        const label = document.querySelector(`label[for="${input.id}"]`).textContent;
+
+        if (quantity > 0 && nights > 0) {
+          const subtotal = quantity * price * nights;
+          total += subtotal;
+
+          const item = document.createElement("li");
+          item.textContent = `${quantity} x ${label.trim()} @ KSh ${price.toLocaleString()} × ${nights} night(s) = KSh ${subtotal.toLocaleString()}`;
+          summaryList.appendChild(item);
+        }
+      });
+
+      totalElement.textContent = `Total: KSh ${total.toLocaleString()}`;
+      if (amountInput) {
+        amountInput.value = total; // Auto-fill amount field
+      }
+    }
+
+    // Listen for input changes
+    roomInputs.forEach(input => {
+      input.addEventListener("input", updateSummary);
+    });
+
+    checkinInput.addEventListener("change", updateSummary);
+    checkoutInput.addEventListener("change", updateSummary);
+
+    updateSummary(); // Run once on load
+  });
+</script>
+
+
+</div>
+<special-footer></special-footer>
+ <script src="max.js"></script>
+</body>
+</html>
